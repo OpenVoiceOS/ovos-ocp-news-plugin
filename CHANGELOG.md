@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.5a2](https://github.com/OpenVoiceOS/ovos-ocp-news-plugin/tree/0.1.5a2) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ocp-news-plugin/compare/0.1.5a1...0.1.5a2)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#39](https://github.com/OpenVoiceOS/ovos-ocp-news-plugin/pull/39) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.5a1](https://github.com/OpenVoiceOS/ovos-ocp-news-plugin/tree/0.1.5a1) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ocp-news-plugin/compare/0.1.4a1...0.1.5a1)
+
+**Merged pull requests:**
+
+- fix\(deps\): allow ovos-plugin-manager 3 [\#37](https://github.com/OpenVoiceOS/ovos-ocp-news-plugin/pull/37) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.4a1](https://github.com/OpenVoiceOS/ovos-ocp-news-plugin/tree/0.1.4a1) (2026-08-13)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-ocp-news-plugin/compare/0.1.3a5...0.1.4a1)
