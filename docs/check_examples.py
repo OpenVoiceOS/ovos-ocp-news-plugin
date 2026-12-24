@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare the docs with the source. Reads files only; imports no package."""
 import ast
+import builtins
 import re
 import sys
 import tomllib
@@ -61,6 +62,12 @@ def dict_keys(name):
             for k, v in zip(n.keys, n.values)}
 
 
+def result_keys(name):
+    """The keys of each dictionary with a uri that *name* builds."""
+    return sorted({text(k) for n in ast.walk(functions[name]) if isinstance(n, ast.Dict)
+                   and "uri" in [text(k) for k in n.keys] for k in n.keys})
+
+
 def title(name):
     return dict_keys(delegate(name)).get("title") or "from the feed"
 
@@ -94,14 +101,20 @@ for page in ("README.md", "docs/index.md"):
     counts = re.findall(r"(\d+) (?:news )?URL prefixes", read(page))
     check(f"prefix count in {page}", counts, [str(len(mappings))])
 
+extraction = read("docs/extraction.md")
+# rows of the "Result keys" table: the second cell holds only key names
+key_rows = {source: sorted(re.findall(r"`(\w+)`", keys)) for source, keys in
+            re.findall(r"^\| ([^|`]+?) \| ((?:`\w+`(?:, )?)+) \|$", extraction, re.M)}
+
 rss = {n for n in set(mappings.values()) if "get_rss_first_stream" in calls(n)} - {"georgia_today"}
 for name in sorted(rss):
     check(f"{name} adds an image", True, "image" in dict_keys(name))
     check(f"{name} removes the query string", True, "split" in calls(name))
-    check(f"{name} result keys", sorted(dict_keys(name)), ["author", "image", "title", "uri"])
+    check(f"{name} result keys", key_rows.get("NPR News Now and the public radio stations"),
+          result_keys(name))
 for name in ("tsf", "gr1", "ft", "abc"):
-    check(f"{name} result keys", sorted(dict_keys(name).keys() & {"uri", "title", "author", "image"}),
-          ["author", "title", "uri"])
+    check(f"{name} result keys", key_rows.get("TSF, Rai GR1, Financial Times, ABC News Australia"),
+          result_keys(name))
 
 project = tomllib.loads(read("pyproject.toml"))["project"]
 group = "opm.ocp.extractor"
@@ -114,8 +127,29 @@ check("class of the entry point", target.split(":")[1], "OCPNewsExtractor")
 init = ast.parse((PACKAGE / "__init__.py").read_text(encoding="utf-8"))
 seis = next(ast.literal_eval(n.body[-1].value) for n in ast.walk(init)
             if isinstance(n, ast.FunctionDef) and n.name == "supported_seis")
-check("supported_seis", re.findall(r"`supported_seis` \| The list `(\[[^`]*\])`", read("docs/extraction.md")),
+check("supported_seis", re.findall(r"`supported_seis` \| The list `(\[[^`]*\])`", extraction),
       [str(seis).replace("'", '"')])
+
+classes = {c.name: sorted(f.name for f in c.body if isinstance(f, ast.FunctionDef) and f.name != "__init__")
+           for c in init.body if isinstance(c, ast.ClassDef)}
+members = re.findall(r"^\| `(\w+)(?:\([^`]*\))?` \|", extraction, re.M)
+check("members in the class table", sorted(members), classes.get("OCPNewsExtractor"))
+
+
+def check_python(page, block):
+    """Each imported package class exists, and each called name is defined."""
+    nodes = list(ast.walk(ast.parse(block, page)))
+    known = set(dir(builtins))
+    for node in nodes:
+        if isinstance(node, ast.ImportFrom):
+            known.update(alias.asname or alias.name for alias in node.names)
+            if node.module == "ovos_ocp_news_plugin":
+                for alias in node.names:
+                    check(f"{page}: class {alias.name} exists", True, alias.name in classes)
+    for node in nodes:
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            check(f"{page}: {node.func.id} is defined", True, node.func.id in known)
+
 
 examples = 0
 for page in ["README.md", *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs").glob("*.md"))]:
@@ -124,10 +158,11 @@ for page in ["README.md", *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT 
         check(f"{page}: {address} has a listed prefix", True,
               any(address.startswith(p) for p in mappings))
     for block in re.findall(r"```python\n(.*?)```", read(page), re.S):
-        compile(block, page, "exec")
+        check_python(page, block)
 
 print(f"compared {len(rows)} table rows with {len(mappings)} URL_MAPPINGS entries, "
-      f"{len(rss)} RSS functions, the entry point, supported_seis and {examples} example addresses")
+      f"{len(rss)} RSS functions, {len(key_rows)} result key rows, {len(members)} class members, "
+      f"the entry point, supported_seis and {examples} example addresses")
 for error in errors:
     print(error)
 print(f"differences: {len(errors)}")

@@ -12,7 +12,7 @@
 | `ovos_ocp_news_plugin/version.py` | Version. The release workflow writes it: do not edit |
 | `pyproject.toml` | Dependencies and the `opm.ocp.extractor` entry point |
 | `test/unittests/`, `test/fixtures/` | Tests and recorded answers from TSF and Rai |
-| `docs/` | User pages. `docs/check_examples.py` compares them with the source |
+| `docs/` | User pages. `docs/check_examples.py` compares some of their facts with the source |
 
 ## Setup
 
@@ -24,10 +24,10 @@ uv pip install --python .venv/bin/python --prerelease=allow . pytest
 ## Test and lint
 
 ```bash
-.venv/bin/pytest test -v                              # build-tests.yml; needs the network
+.venv/bin/pytest test -v                              # build-tests.yml; calls the real sources
 .venv/bin/pytest test/unittests/test_tsf_gr1.py -v    # recorded answers, no network
 ruff check . --exclude _gh_automations                # lint.yml
-python3 docs/check_examples.py                        # docs tables against the source; no workflow runs it
+python3 docs/check_examples.py                        # docs against the source; no workflow runs it
 ```
 
 - `build-tests.yml` builds a wheel, installs it and runs `pytest test` on each Python version that it lists.
@@ -37,7 +37,7 @@ python3 docs/check_examples.py                        # docs tables against the 
 
 ## Rules that a test enforces
 
-- Each URL in `URL_MAPPINGS` gives a result with a `uri`, with and without `news//` (`test_sei_plugins.py`). This test calls the real sources.
+- `test_sei_plugins.py` sends each URL in `URL_MAPPINGS` to the stream handler, with and without `news//`, and requires a `uri`. The handler returns the input address when a source fails, so this test does not detect a failed source.
 - `tsf()` returns a link that ends with `/mp3/audio.mp3`, and `None` for a page with no audio link.
 - `gr1()` returns the final address of the Rai relay, and the relay address when that request has no status 200.
 
@@ -45,3 +45,4 @@ python3 docs/check_examples.py                        # docs tables against the 
 
 Change `docs/providers.md` when you change `URL_MAPPINGS`, a result title or a source address.
 Change the number of prefixes in `README.md` and `docs/index.md` too.
+`docs/check_examples.py` does not compare the return values, the failure table or the Georgia Today result keys. Read the source when you change them.

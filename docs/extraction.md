@@ -90,10 +90,13 @@ When there is no result for an address without `news//`, the handler returns tha
 ## Playlist addresses
 
 This package installs [ovos-ocp-m3u-plugin](https://github.com/OpenVoiceOS/ovos-ocp-m3u-plugin).
-That extractor accepts each address that contains `.m3u`.
-When the Rai GR1 audio address contains `.m3u`, the handler also sends it to that extractor.
+That extractor accepts each address that contains `.m3u` or `pls`.
+
+When the input starts with `news//` and the audio address contains one of these, the handler also sends the audio address to that extractor.
+The Rai GR1 audio address can contain `.m3u`.
 When the extractor returns a result, the handler keeps only that result.
-Then the result has no `title` and no `author`.
+Then the result has only the `uri` key.
+For an input without `news//`, the handler does not send the audio address to another extractor.
 
 ---
 [← Prev](providers.md) · [Home](index.md)
