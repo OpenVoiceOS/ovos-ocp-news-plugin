@@ -52,9 +52,9 @@ The code holds no language tag for a source.
 Most functions use the RSS reader of [ovos-ocp-rss-plugin](https://github.com/OpenVoiceOS/ovos-ocp-rss-plugin).
 The reader takes the first entry of the feed and the first audio link of that entry.
 
-Each RSS function, except `georgia_today`, removes the query string from the audio address.
+Each RSS function, except `georgia_today` and `gpb`, removes the query string from the audio address.
 Each of these functions also adds an `image` address to the result.
-`georgia_today` returns the result of the RSS reader with no change.
+`georgia_today` and `gpb` return the result of the RSS reader with no change.
 The code marks the GPB news feed of the `gpb` prefix as deprecated. That prefix gives Georgia Today.
 
 ## TSF

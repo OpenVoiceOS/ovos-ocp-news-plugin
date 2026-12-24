@@ -38,8 +38,8 @@ python3 docs/check_examples.py                        # docs against the source;
 ## Rules that a test enforces
 
 - `test_sei_plugins.py` sends each URL in `URL_MAPPINGS` to the stream handler, with and without `news//`, and requires a `uri`. The handler returns the input address when a source fails, so this test does not detect a failed source.
-- `tsf()` returns a link that ends with `/mp3/audio.mp3`, and `None` for a page with no audio link.
-- `gr1()` returns the final address of the Rai relay, and the relay address when that request has no status 200.
+- `tsf()` returns a result whose `uri` ends with `/mp3/audio.mp3`, and `None` for a page with no audio link.
+- `gr1()` returns a result whose `uri` is the final address of the Rai relay. When that request has no status 200, the `uri` is the relay address.
 
 ## Docs
 

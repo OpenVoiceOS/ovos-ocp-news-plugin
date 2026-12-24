@@ -112,6 +112,13 @@ for name in sorted(rss):
     check(f"{name} removes the query string", True, "split" in calls(name))
     check(f"{name} result keys", key_rows.get("NPR News Now and the public radio stations"),
           result_keys(name))
+# the exceptions that the page names, against the functions that keep the query string
+unchanged = sorted(n for n in set(mappings.values())
+                   if "get_rss_first_stream" in calls(delegate(n)) and "split" not in calls(delegate(n)))
+exceptions = re.findall(r"^Each RSS function, except (.+?), removes the query string",
+                        read("docs/providers.md"), re.M)
+check("RSS functions that keep the query string",
+      sorted(re.findall(r"`(\w+)`", "".join(exceptions))), unchanged)
 for name in ("tsf", "gr1", "ft", "abc"):
     check(f"{name} result keys", key_rows.get("TSF, Rai GR1, Financial Times, ABC News Australia"),
           result_keys(name))
